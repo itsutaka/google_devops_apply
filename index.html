@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系統開發流程電子化</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        /* 全域樣式 */
+        :root {
+            --primary-color: #4285f4;
+            --primary-hover: #3367d6;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --card-border: 1px solid rgba(0, 0, 0, 0.125);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        /* 導航列樣式 */
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .navbar-nav .nav-link {
+            transition: var(--transition);
+        }
+
+        .navbar-nav .nav-link:hover {
+            opacity: 0.8;
+        }
+
+        /* 卡片樣式 */
+        .card {
+            box-shadow: var(--card-shadow);
+            border: var(--card-border);
+            transition: var(--transition);
+            border-radius: 0.5rem;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            border-radius: 0.5rem 0.5rem 0 0 !important;
+            font-weight: 600;
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            border-radius: 0.375rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        /* 載入中樣式 */
+        .loading {
+            display: none;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* 訊息樣式 */
+        .alert {
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+            border: none;
+        }
+
+        .alert-dismissible .btn-close {
+            padding: 1.25rem 1rem;
+        }
+
+        /* 統計卡片樣式 */
+        .stats-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* 功能卡片圖示 */
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+
+            .card-body {
+                padding: 1rem;
+            }
+
+            .stats-number {
+                font-size: 2rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.25rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .col-md-4 {
+                margin-bottom: 1rem;
+            }
+
+            .stats-number {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* 動畫效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* 隱藏元素 */
+        .d-none-role {
+            display: none !important;
+        }
+
+        /* 權限提示 */
+        .permission-hint {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 導航列 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="goHome()">
+                <i class="bi bi-gear-fill me-2"></i>系統開發流程電子化
+            </a>
+            
+            <!-- 響應式導航按鈕 -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- 主要導航選單 -->
+                <ul class="navbar-nav me-auto" id="mainNavigation">
+                    <!-- 需求單位導航 -->
+                    <li class="nav-item dropdown" id="requesterNav" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-file-earmark-plus me-1"></i>需求管理
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showNewRequest()">
+                                <i class="bi bi-plus-circle me-2"></i>新增開發需求
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showMyRequests()">
+                                <i class="bi bi-list-ul me-2"></i>我的申請
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="showUATTasks()">
+                                <i class="bi bi-check-circle me-2"></i>UAT 測試
+                            </a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 開發單位導航 -->
+                    <li class="nav-item dropdown" id="developerNav" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-code-slash me-1"></i>開發管理
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showPendingEvaluation()">
+                                <i class="bi bi-clipboard-check me-2"></i>待評估需求
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showInDevelopment()">
+                                <i class="bi bi-gear me-2"></i>開發中需求
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="showTestingTasks()">
+                                <i class="bi bi-bug me-2"></i>測試記錄
+                            </a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 維運單位導航 -->
+                    <li class="nav-item dropdown" id="operationsNav" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-cloud-upload me-1"></i>維運管理
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showPendingDeployment()">
+                                <i class="bi bi-upload me-2"></i>待上線清單
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showDeploymentHistory()">
+                                <i class="bi bi-clock-history me-2"></i>部署記錄
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <!-- 使用者選單 -->
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="refreshData()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>重新整理
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <span id="userDisplayName">使用者</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header" id="userRoleDisplay">角色資訊</h6></li>
+                            <li><a class="dropdown-item" href="#" onclick="showUserInfo()">
+                                <i class="bi bi-info-circle me-2"></i>使用者資訊
+                            </a></li>
+                            <li class="nav-item dropdown">
+                                <a class="dropdown-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-question-circle me-2"></i>使用說明
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-start">
+                                    <li><a class="dropdown-item" href="#" onclick="openHelpCenter()">
+                                        <i class="bi bi-house me-2"></i>說明中心
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="openUserManual()">
+                                        <i class="bi bi-book me-2"></i>使用者手冊
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="openFAQ()">
+                                        <i class="bi bi-patch-question me-2"></i>常見問題
+                                    </a></li>
+                                </ul>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="logout()">
+                                <i class="bi bi-box-arrow-right me-2"></i>登出
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要內容 -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-4">系統開發流程管理</h1>
+            </div>
+        </div>
+
+        <!-- 載入中指示器 -->
+        <div id="loading" class="loading text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">載入中...</span>
+            </div>
+            <p class="mt-2">載入中，請稍候...</p>
+        </div>
+
+        <!-- 錯誤訊息 -->
+        <div id="errorAlert" class="alert alert-danger" style="display: none;" role="alert">
+            <strong>錯誤！</strong> <span id="errorMessage"></span>
+        </div>
+
+        <!-- 成功訊息 -->
+        <div id="successAlert" class="alert alert-success" style="display: none;" role="alert">
+            <strong>成功！</strong> <span id="successMessage"></span>
+        </div>
+
+        <!-- 功能卡片區域 -->
+        <div id="mainContent" class="row">
+            <!-- 需求單位功能 -->
+            <div class="col-lg-4 col-md-6 mb-4" id="requesterCard" style="display: none;">
+                <div class="card h-100 fade-in">
+                    <div class="card-header bg-success text-white">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-file-earmark-plus feature-icon me-3"></i>
+                            <div>
+                                <h5 class="card-title mb-0">需求單位功能</h5>
+                                <small class="opacity-75">Request Management</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="card-text flex-grow-1">提交新的開發需求，查看申請狀態，進行使用者驗收測試。</p>
+                        <div class="mt-auto">
+                            <button class="btn btn-success mb-2 w-100" onclick="showNewRequest()">
+                                <i class="bi bi-plus-circle me-2"></i>新增開發需求
+                            </button>
+                            <button class="btn btn-outline-success mb-2 w-100" onclick="showMyRequests()">
+                                <i class="bi bi-list-ul me-2"></i>我的申請
+                            </button>
+                            <button class="btn btn-outline-success w-100" onclick="showUATTasks()">
+                                <i class="bi bi-check-circle me-2"></i>UAT 測試
+                            </button>
+                        </div>
+                        <div class="permission-hint">
+                            <i class="bi bi-info-circle me-1"></i>需求單位專用功能
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 開發單位功能 -->
+            <div class="col-lg-4 col-md-6 mb-4" id="developerCard" style="display: none;">
+                <div class="card h-100 fade-in">
+                    <div class="card-header bg-warning text-dark">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-code-slash feature-icon me-3"></i>
+                            <div>
+                                <h5 class="card-title mb-0">開發單位功能</h5>
+                                <small class="opacity-75">Development Management</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="card-text flex-grow-1">評估開發需求，管理開發進度，記錄測試結果。</p>
+                        <div class="mt-auto">
+                            <button class="btn btn-warning mb-2 w-100" onclick="showPendingEvaluation()">
+                                <i class="bi bi-clipboard-check me-2"></i>待評估需求
+                            </button>
+                            <button class="btn btn-outline-warning mb-2 w-100" onclick="showInDevelopment()">
+                                <i class="bi bi-gear me-2"></i>開發中需求
+                            </button>
+                            <button class="btn btn-outline-warning w-100" onclick="showTestingTasks()">
+                                <i class="bi bi-bug me-2"></i>測試記錄
+                            </button>
+                        </div>
+                        <div class="permission-hint">
+                            <i class="bi bi-info-circle me-1"></i>開發單位專用功能
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 維運單位功能 -->
+            <div class="col-lg-4 col-md-6 mb-4" id="operationsCard" style="display: none;">
+                <div class="card h-100 fade-in">
+                    <div class="card-header bg-info text-white">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-cloud-upload feature-icon me-3"></i>
+                            <div>
+                                <h5 class="card-title mb-0">維運單位功能</h5>
+                                <small class="opacity-75">Operations Management</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="card-text flex-grow-1">管理系統部署，記錄上線作業。</p>
+                        <div class="mt-auto">
+                            <button class="btn btn-info mb-2 w-100" onclick="showPendingDeployment()">
+                                <i class="bi bi-upload me-2"></i>待上線清單
+                            </button>
+                            <button class="btn btn-outline-info w-100" onclick="showDeploymentHistory()">
+                                <i class="bi bi-clock-history me-2"></i>部署記錄
+                            </button>
+                        </div>
+                        <div class="permission-hint">
+                            <i class="bi bi-info-circle me-1"></i>維運單位專用功能
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系統統計資訊 -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card fade-in">
+                    <div class="card-header bg-light">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-graph-up me-2 text-primary"></i>
+                                <h5 class="card-title mb-0">系統統計</h5>
+                            </div>
+                            <small class="text-muted" id="lastUpdateTime">最後更新：載入中...</small>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <div class="stats-card">
+                                    <div class="stats-number text-primary" id="totalRequests">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="visually-hidden">載入中...</span>
+                                        </div>
+                                    </div>
+                                    <p class="stats-label">
+                                        <i class="bi bi-files me-1"></i>總需求數
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <div class="stats-card">
+                                    <div class="stats-number text-warning" id="pendingRequests">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="visually-hidden">載入中...</span>
+                                        </div>
+                                    </div>
+                                    <p class="stats-label">
+                                        <i class="bi bi-clock me-1"></i>待處理
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <div class="stats-card">
+                                    <div class="stats-number text-info" id="inProgressRequests">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="visually-hidden">載入中...</span>
+                                        </div>
+                                    </div>
+                                    <p class="stats-label">
+                                        <i class="bi bi-gear me-1"></i>進行中
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 mb-3">
+                                <div class="stats-card">
+                                    <div class="stats-number text-success" id="completedRequests">
+                                        <div class="spinner-border spinner-border-sm" role="status">
+                                            <span class="visually-hidden">載入中...</span>
+                                        </div>
+                                    </div>
+                                    <p class="stats-label">
+                                        <i class="bi bi-check-circle me-1"></i>已完成
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 快速操作區域 -->
+                        <div class="row mt-3 pt-3 border-top">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-lightning me-1"></i>快速操作
+                                </h6>
+                                <div class="d-flex flex-wrap gap-2" id="quickActions">
+                                    <!-- 快速操作按鈕將由 JavaScript 動態生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 錯誤訊息對應表 -->
+    <?!= include('error-messages') ?>
+    
+    <!-- 前端錯誤處理器 -->
+    <?!= include('frontend-error-handler') ?>
+    
+    <!-- 表單處理框架 -->
+    <?!= include('FormHandler') ?>
+    
+    <!-- 共用函數庫 -->
+    <?!= include('common') ?>
+
+    <script>
+        // 全域變數
+        let currentUser = {
+            email: 'demo@example.com', // 預設值，實際會由後端提供
+            role: 'requester', // 預設值，實際會由後端提供
+            permissions: ['submit_request', 'view_own_requests'], // 預設值，實際會由後端提供
+            sessionId: 'demo-session' // 預設值，實際會由後端提供
+        };
+
+        // 角色名稱對應
+        const roleNames = {
+            'requester': '需求單位',
+            'developer': '開發單位',
+            'operations': '維運單位'
+        };
+
+        // 權限名稱對應
+        const permissionNames = {
+            'submit_request': '提交需求',
+            'view_own_requests': '查看自己的需求',
+            'perform_uat': '執行使用者驗收測試',
+            'final_confirmation': '最終確認',
+            'view_pending_evaluation': '查看待評估需求',
+            'evaluate_request': '評估需求',
+            'manage_development': '管理開發',
+            'record_testing': '記錄測試',
+            'view_pending_deployment': '查看待部署需求',
+            'manage_deployment': '管理部署',
+            'system_administration': '系統管理'
+        };
+
+        // 頁面載入完成後執行
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeApplication();
+        });
+
+        // 初始化應用程式
+        function initializeApplication() {
+            try {
+                showLoading();
+                
+                // 初始化使用者介面
+                initializeUserInterface();
+                
+                // 載入統計資訊
+                loadStatistics();
+                
+                // 設定快速操作
+                setupQuickActions();
+                
+                hideLoading();
+                
+                // 顯示歡迎訊息
+                showWelcomeMessage();
+                
+            } catch (error) {
+                console.error('初始化應用程式時發生錯誤:', error);
+                showError('系統初始化失敗，請重新整理頁面');
+            }
+        }
+
+        // 初始化使用者介面
+        function initializeUserInterface() {
+            const role = currentUser.role;
+            
+            // 更新使用者顯示資訊
+            updateUserDisplay();
+            
+            // 顯示對應角色的導航選單
+            showRoleNavigation(role);
+            
+            // 顯示對應角色的功能卡片
+            showRoleCards(role);
+            
+            // 設定響應式行為
+            setupResponsiveBehavior();
+        }
+
+        // 更新使用者顯示資訊
+        function updateUserDisplay() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            const userRoleDisplay = document.getElementById('userRoleDisplay');
+            
+            if (userDisplayName) {
+                const emailParts = currentUser.email.split('@');
+                userDisplayName.textContent = emailParts[0];
+            }
+            
+            if (userRoleDisplay) {
+                userRoleDisplay.textContent = `${roleNames[currentUser.role]} (${currentUser.email})`;
+            }
+        }
+
+        // 顯示角色對應的導航選單
+        function showRoleNavigation(role) {
+            // 隱藏所有導航
+            document.getElementById('requesterNav').style.display = 'none';
+            document.getElementById('developerNav').style.display = 'none';
+            document.getElementById('operationsNav').style.display = 'none';
+            
+            // 顯示對應角色的導航
+            switch (role) {
+                case 'requester':
+                    document.getElementById('requesterNav').style.display = 'block';
+                    break;
+                case 'developer':
+                    document.getElementById('developerNav').style.display = 'block';
+                    break;
+                case 'operations':
+                    document.getElementById('operationsNav').style.display = 'block';
+                    break;
+            }
+        }
+
+        // 顯示角色對應的功能卡片
+        function showRoleCards(role) {
+            // 隱藏所有卡片
+            document.getElementById('requesterCard').style.display = 'none';
+            document.getElementById('developerCard').style.display = 'none';
+            document.getElementById('operationsCard').style.display = 'none';
+            
+            // 顯示對應角色的卡片
+            switch (role) {
+                case 'requester':
+                    document.getElementById('requesterCard').style.display = 'block';
+                    break;
+                case 'developer':
+                    document.getElementById('developerCard').style.display = 'block';
+                    break;
+                case 'operations':
+                    document.getElementById('operationsCard').style.display = 'block';
+                    break;
+            }
+        }
+
+        // 設定快速操作
+        function setupQuickActions() {
+            const quickActionsContainer = document.getElementById('quickActions');
+            const role = currentUser.role;
+            
+            let quickActions = [];
+            
+            switch (role) {
+                case 'requester':
+                    quickActions = [
+                        { text: '新增需求', icon: 'plus-circle', action: 'showNewRequest()', class: 'btn-success' },
+                        { text: '我的申請', icon: 'list-ul', action: 'showMyRequests()', class: 'btn-outline-success' }
+                    ];
+                    break;
+                case 'developer':
+                    quickActions = [
+                        { text: '待評估', icon: 'clipboard-check', action: 'showPendingEvaluation()', class: 'btn-warning' },
+                        { text: '開發中', icon: 'gear', action: 'showInDevelopment()', class: 'btn-outline-warning' }
+                    ];
+                    break;
+                case 'operations':
+                    quickActions = [
+                        { text: '待上線', icon: 'upload', action: 'showPendingDeployment()', class: 'btn-info' },
+                        { text: '部署記錄', icon: 'clock-history', action: 'showDeploymentHistory()', class: 'btn-outline-info' }
+                    ];
+                    break;
+            }
+            
+            quickActionsContainer.innerHTML = quickActions.map(action => 
+                `<button class="btn ${action.class} btn-sm" onclick="${action.action}">
+                    <i class="bi bi-${action.icon} me-1"></i>${action.text}
+                </button>`
+            ).join('');
+        }
+
+        // 設定響應式行為
+        function setupResponsiveBehavior() {
+            // 監聽視窗大小變化
+            window.addEventListener('resize', function() {
+                adjustLayoutForScreenSize();
+            });
+            
+            // 初始調整
+            adjustLayoutForScreenSize();
+        }
+
+        // 根據螢幕大小調整佈局
+        function adjustLayoutForScreenSize() {
+            const isMobile = window.innerWidth < 768;
+            
+            if (isMobile) {
+                // 行動裝置優化
+                document.querySelectorAll('.card-body').forEach(card => {
+                    card.style.padding = '1rem';
+                });
+            }
+        }
+
+        // 顯示歡迎訊息
+        function showWelcomeMessage() {
+            const welcomeMessage = `歡迎使用系統開發流程電子化平台，${roleNames[currentUser.role]}！`;
+            
+            // 延遲顯示歡迎訊息，避免與載入畫面衝突
+            setTimeout(() => {
+                showSuccess(welcomeMessage);
+                
+                // 3秒後自動隱藏
+                setTimeout(() => {
+                    hideMessages();
+                }, 3000);
+            }, 500);
+        }
+
+        // 顯示載入中
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+        }
+
+        // 隱藏載入中
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+        }
+
+        // 顯示錯誤訊息
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorAlert').style.display = 'block';
+            document.getElementById('successAlert').style.display = 'none';
+            hideLoading();
+        }
+
+        // 顯示成功訊息
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successAlert').style.display = 'block';
+            document.getElementById('errorAlert').style.display = 'none';
+        }
+
+        // 隱藏所有訊息
+        function hideMessages() {
+            document.getElementById('errorAlert').style.display = 'none';
+            document.getElementById('successAlert').style.display = 'none';
+        }
+
+        // 載入統計資訊
+        function loadStatistics() {
+            try {
+                // 顯示載入中的 spinner
+                showStatsLoading();
+                
+                // 模擬載入統計資料（實際會從後端 API 取得）
+                setTimeout(() => {
+                    const mockStats = {
+                        total: 156,
+                        pending: 23,
+                        inProgress: 45,
+                        completed: 88
+                    };
+                    
+                    updateStatistics(mockStats);
+                    updateLastUpdateTime();
+                }, 1500);
+                
+            } catch (error) {
+                console.error('載入統計資訊時發生錯誤:', error);
+                showStatsError();
+            }
+        }
+
+        // 顯示統計載入中
+        function showStatsLoading() {
+            const statsElements = ['totalRequests', 'pendingRequests', 'inProgressRequests', 'completedRequests'];
+            
+            statsElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.innerHTML = `
+                        <div class="spinner-border spinner-border-sm" role="status">
+                            <span class="visually-hidden">載入中...</span>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // 更新統計資訊
+        function updateStatistics(stats) {
+            const animations = [
+                { id: 'totalRequests', value: stats.total, delay: 0 },
+                { id: 'pendingRequests', value: stats.pending, delay: 200 },
+                { id: 'inProgressRequests', value: stats.inProgress, delay: 400 },
+                { id: 'completedRequests', value: stats.completed, delay: 600 }
+            ];
+            
+            animations.forEach(({ id, value, delay }) => {
+                setTimeout(() => {
+                    animateNumber(id, value);
+                }, delay);
+            });
+        }
+
+        // 數字動畫效果
+        function animateNumber(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            let currentValue = 0;
+            const increment = Math.ceil(targetValue / 20);
+            const duration = 1000;
+            const stepTime = duration / (targetValue / increment);
+            
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= targetValue) {
+                    currentValue = targetValue;
+                    clearInterval(timer);
+                }
+                element.textContent = currentValue.toLocaleString();
+            }, stepTime);
+        }
+
+        // 顯示統計錯誤
+        function showStatsError() {
+            const statsElements = ['totalRequests', 'pendingRequests', 'inProgressRequests', 'completedRequests'];
+            
+            statsElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.innerHTML = '<i class="bi bi-exclamation-triangle text-danger"></i>';
+                }
+            });
+        }
+
+        // 更新最後更新時間
+        function updateLastUpdateTime() {
+            const lastUpdateElement = document.getElementById('lastUpdateTime');
+            if (lastUpdateElement) {
+                const now = new Date();
+                const timeString = now.toLocaleString('zh-TW', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                lastUpdateElement.textContent = `最後更新：${timeString}`;
+            }
+        }
+
+        // ==================== 導航功能 ====================
+        
+        // 回到首頁
+        function goHome() {
+            hideMessages();
+            initializeApplication();
+        }
+
+        // 重新整理資料
+        function refreshData() {
+            showLoading();
+            hideMessages();
+            
+            setTimeout(() => {
+                loadStatistics();
+                hideLoading();
+                showSuccess('資料已重新整理');
+                
+                setTimeout(() => {
+                    hideMessages();
+                }, 2000);
+            }, 1000);
+        }
+
+        // 顯示說明
+        function showHelp() {
+            const helpContent = `
+                <div class="modal fade" id="helpModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-question-circle me-2"></i>使用說明
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="accordion" id="helpAccordion">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help1">
+                                                系統概述
+                                            </button>
+                                        </h2>
+                                        <div id="help1" class="accordion-collapse collapse show" data-bs-parent="#helpAccordion">
+                                            <div class="accordion-body">
+                                                本系統將傳統紙本的系統開發與維護流程完全電子化，提供需求單位、開發單位和維運單位完整的工作流程管理。
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help2">
+                                                角色權限
+                                            </button>
+                                        </h2>
+                                        <div id="help2" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                            <div class="accordion-body">
+                                                <ul>
+                                                    <li><strong>需求單位</strong>：提交開發需求、查看申請狀態、進行 UAT 測試</li>
+                                                    <li><strong>開發單位</strong>：評估需求、管理開發進度、記錄測試結果</li>
+                                                    <li><strong>維運單位</strong>：管理系統部署、記錄上線作業</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3">
+                                                常見問題
+                                            </button>
+                                        </h2>
+                                        <div id="help3" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+                                            <div class="accordion-body">
+                                                <p><strong>Q: 如何提交新的開發需求？</strong></p>
+                                                <p>A: 點選「新增開發需求」按鈕，填寫電子表單即可。</p>
+                                                <p><strong>Q: 如何查看我的申請狀態？</strong></p>
+                                                <p>A: 點選「我的申請」可查看所有提交的需求及其處理狀態。</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showModal(helpContent, 'helpModal');
+        }
+
+        // ==================== 需求單位功能 ====================
+        
+        function showNewRequest() {
+            requirePermission('submit_request', () => {
+                showNotImplemented('新增開發需求', '此功能將在任務 5.1 中實作');
+            });
+        }
+
+        function showMyRequests() {
+            requirePermission('view_own_requests', () => {
+                try {
+                    // 載入我的申請頁面
+                    window.location.href = window.location.origin + window.location.pathname + '?page=my-applications';
+                } catch (error) {
+                    console.error('載入我的申請頁面失敗:', error);
+                    showError('載入我的申請頁面失敗');
+                }
+            });
+        }
+
+        function showUATTasks() {
+            requirePermission('perform_uat', () => {
+                showNotImplemented('UAT 測試', '此功能將在任務 7.2 中實作');
+            });
+        }
+
+        // ==================== 開發單位功能 ====================
+        
+        function showPendingEvaluation() {
+            requirePermission('view_pending_evaluation', () => {
+                try {
+                    // 載入待評估需求儀表板頁面
+                    window.location.href = window.location.origin + window.location.pathname + '?page=pending-evaluation';
+                } catch (error) {
+                    console.error('載入待評估需求儀表板失敗:', error);
+                    showError('載入待評估需求儀表板失敗');
+                }
+            });
+        }
+
+        function showInDevelopment() {
+            requirePermission('manage_development', () => {
+                try {
+                    // 載入開發中需求管理頁面
+                    window.location.href = window.location.origin + window.location.pathname + '?page=in-development';
+                } catch (error) {
+                    console.error('載入開發中需求管理頁面失敗:', error);
+                    showError('載入開發中需求管理頁面失敗');
+                }
+            });
+        }
+
+        function showTestingTasks() {
+            requirePermission('record_testing', () => {
+                try {
+                    // 載入開發中需求管理頁面（測試記錄功能包含在其中）
+                    window.location.href = window.location.origin + window.location.pathname + '?page=in-development';
+                } catch (error) {
+                    console.error('載入測試記錄功能失敗:', error);
+                    showError('載入測試記錄功能失敗');
+                }
+            });
+        }
+
+        // ==================== 維運單位功能 ====================
+        
+        function showPendingDeployment() {
+            requirePermission('view_pending_deployment', () => {
+                showNotImplemented('待上線清單', '此功能將在任務 8.1 中實作');
+            });
+        }
+
+        function showDeploymentHistory() {
+            requirePermission('manage_deployment', () => {
+                showNotImplemented('部署記錄', '此功能將在任務 8.2 中實作');
+            });
+        }
+
+        // 認證相關功能
+
+        /**
+         * 登出功能
+         */
+        function logout() {
+            if (confirm('確定要登出嗎？')) {
+                showLoading();
+
+                google.script.run
+                    .withSuccessHandler(function (result) {
+                        if (result.success) {
+                            // 清除本地資料
+                            currentUser = null;
+
+                            // 顯示登出成功訊息
+                            showSuccess('已成功登出，頁面將重新載入...');
+
+                            // 延遲重新載入頁面
+                            setTimeout(function () {
+                                window.location.reload();
+                            }, 2000);
+                        } else {
+                            showError('登出失敗: ' + result.error);
+                        }
+                    })
+                    .withFailureHandler(function (error) {
+                        showError('登出失敗: ' + error.toString());
+                    })
+                    .logout();
+            }
+        }
+
+        /**
+         * 顯示使用者資訊
+         */
+        function showUserInfo() {
+            const roleNames = {
+                'requester': '需求單位',
+                'developer': '開發單位',
+                'operations': '維運單位'
+            };
+
+            const permissionNames = {
+                'submit_request': '提交需求',
+                'view_own_requests': '查看自己的需求',
+                'perform_uat': '執行使用者驗收測試',
+                'final_confirmation': '最終確認',
+                'view_pending_evaluation': '查看待評估需求',
+                'evaluate_request': '評估需求',
+                'manage_development': '管理開發',
+                'record_testing': '記錄測試',
+                'view_pending_deployment': '查看待部署需求',
+                'manage_deployment': '管理部署',
+                'system_administration': '系統管理'
+            };
+
+            let permissionList = currentUser.permissions.map(p => permissionNames[p] || p).join('、');
+
+            const userInfoHtml = `
+                <div class="modal fade" id="userInfoModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">使用者資訊</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>電子郵件：</strong></td>
+                                        <td>${currentUser.email}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>角色：</strong></td>
+                                        <td>${roleNames[currentUser.role]}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>權限：</strong></td>
+                                        <td>${permissionList}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Session ID：</strong></td>
+                                        <td><small class="text-muted">${currentUser.sessionId}</small></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 移除舊的 modal（如果存在）
+            const existingModal = document.getElementById('userInfoModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // 添加新的 modal
+            document.body.insertAdjacentHTML('beforeend', userInfoHtml);
+
+            // 顯示 modal
+            const modal = new bootstrap.Modal(document.getElementById('userInfoModal'));
+            modal.show();
+        }
+
+        /**
+         * 檢查使用者權限
+         * @param {string} permission 權限名稱
+         * @return {boolean} 是否有權限
+         */
+        function hasPermission(permission) {
+            return currentUser && currentUser.permissions && currentUser.permissions.includes(permission);
+        }
+
+        /**
+         * 權限檢查裝飾器
+         * @param {string} permission 需要的權限
+         * @param {Function} callback 回調函數
+         */
+        function requirePermission(permission, callback) {
+            if (hasPermission(permission)) {
+                callback();
+            } else {
+                showError(`權限不足，無法執行此操作。需要權限：${permissionNames[permission] || permission}`);
+            }
+        }
+
+        // ==================== 通用工具函數 ====================
+
+        /**
+         * 顯示未實作功能的提示
+         * @param {string} featureName 功能名稱
+         * @param {string} message 提示訊息
+         */
+        function showNotImplemented(featureName, message) {
+            const content = `
+                <div class="modal fade" id="notImplementedModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-info-circle me-2 text-info"></i>${featureName}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-clock me-2"></i>
+                                    ${message}
+                                </div>
+                                <p class="text-muted mb-0">
+                                    <small>系統正在逐步開發中，敬請期待！</small>
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">了解</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showModal(content, 'notImplementedModal');
+        }
+
+        /**
+         * 顯示模態視窗
+         * @param {string} content HTML 內容
+         * @param {string} modalId 模態視窗 ID
+         */
+        function showModal(content, modalId) {
+            // 移除舊的 modal（如果存在）
+            const existingModal = document.getElementById(modalId);
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // 添加新的 modal
+            document.body.insertAdjacentHTML('beforeend', content);
+
+            // 顯示 modal
+            const modal = new bootstrap.Modal(document.getElementById(modalId));
+            modal.show();
+        }
+
+        /**
+         * 格式化日期時間
+         * @param {Date} date 日期物件
+         * @returns {string} 格式化後的日期時間字串
+         */
+        function formatDateTime(date) {
+            return date.toLocaleString('zh-TW', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        /**
+         * 防抖函數
+         * @param {Function} func 要執行的函數
+         * @param {number} wait 等待時間（毫秒）
+         * @returns {Function} 防抖後的函數
+         */
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        /**
+         * 節流函數
+         * @param {Function} func 要執行的函數
+         * @param {number} limit 限制時間（毫秒）
+         * @returns {Function} 節流後的函數
+         */
+        function throttle(func, limit) {
+            let inThrottle;
+            return function() {
+                const args = arguments;
+                const context = this;
+                if (!inThrottle) {
+                    func.apply(context, args);
+                    inThrottle = true;
+                    setTimeout(() => inThrottle = false, limit);
+                }
+            };
+        }
+
+        /**
+         * 複製文字到剪貼簿
+         * @param {string} text 要複製的文字
+         */
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showSuccess('已複製到剪貼簿');
+                }).catch(() => {
+                    showError('複製失敗');
+                });
+            } else {
+                // 備用方案
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showSuccess('已複製到剪貼簿');
+                } catch (err) {
+                    showError('複製失敗');
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        /**
+         * 驗證電子郵件格式
+         * @param {string} email 電子郵件地址
+         * @returns {boolean} 是否為有效格式
+         */
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        /**
+         * 安全的 HTML 編碼
+         * @param {string} str 要編碼的字串
+         * @returns {string} 編碼後的字串
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==================== 導航函數 ====================
+
+        /**
+         * 顯示新增開發需求頁面
+         */
+        function showNewRequest() {
+            window.location.href = window.location.origin + window.location.pathname + '?page=development-request';
+        }
+
+        /**
+         * 顯示我的申請頁面
+         */
+        function showMyRequests() {
+            window.location.href = window.location.origin + window.location.pathname + '?page=my-applications';
+        }
+
+        /**
+         * 顯示 UAT 測試頁面
+         */
+        function showUATTasks() {
+            window.location.href = window.location.origin + window.location.pathname + '?page=uat-testing';
+        }
+
+        /**
+         * 顯示待評估需求頁面
+         */
+        function showPendingEvaluation() {
+            window.location.href = window.location.origin + window.location.pathname + '?page=pending-evaluation';
+        }
+
+        /**
+         * 顯示開發中需求頁面
+         */
+        function showInDevelopment() {
+            window.location.href = window.location.origin + window.location.pathname + '?page=in-development';
+        }
+
+        /**
+         * 顯示測試記錄頁面
+         */
+        function showTestingTasks() {
+            // 這個功能可能整合在開發中需求頁面
+            showInDevelopment();
+        }
+
+        /**
+         * 顯示待上線清單頁面
+         */
+        function showPendingDeployment() {
+            window.location.href = window.location.origin + window.location.pathname + '?page=pending-deployment';
+        }
+
+        /**
+         * 顯示部署記錄頁面
+         */
+        function showDeploymentHistory() {
+            // 這個功能可能整合在待上線清單頁面或另外實作
+            showPendingDeployment();
+        }
+
+        /**
+         * 返回首頁
+         */
+        function goHome() {
+            window.location.href = window.location.origin + window.location.pathname;
+        }
+
+        /**
+         * 重新整理資料
+         */
+        function refreshData() {
+            window.location.reload();
+        }
+
+        /**
+         * 顯示使用者資訊
+         */
+        function showUserInfo() {
+            const userInfo = `
+                使用者資訊：
+                Email: ${currentUser.email}
+                角色: ${roleNames[currentUser.role]}
+                權限: ${currentUser.permissions.map(p => permissionNames[p] || p).join(', ')}
+                Session ID: ${currentUser.sessionId}
+            `;
+            alert(userInfo);
+        }
+
+        /**
+         * 開啟說明中心
+         */
+        function openHelpCenter() {
+            try {
+                google.script.run
+                    .withSuccessHandler(() => {
+                        console.log('說明中心已開啟');
+                    })
+                    .withFailureHandler((error) => {
+                        console.error('開啟說明中心失敗:', error);
+                        showError('開啟說明中心失敗：' + error.message);
+                    })
+                    .openHelpCenter();
+            } catch (error) {
+                console.error('呼叫開啟說明中心函數失敗:', error);
+                showError('系統錯誤，無法開啟說明中心');
+            }
+        }
+
+        /**
+         * 開啟使用者手冊
+         */
+        function openUserManual() {
+            try {
+                // 根據使用者角色開啟對應的手冊
+                let role = currentUser.role;
+                
+                google.script.run
+                    .withSuccessHandler(() => {
+                        console.log(`${role} 使用者手冊已開啟`);
+                    })
+                    .withFailureHandler((error) => {
+                        console.error('開啟使用者手冊失敗:', error);
+                        showError('開啟使用者手冊失敗：' + error.message);
+                    })
+                    .openUserManual(role);
+            } catch (error) {
+                console.error('呼叫開啟使用者手冊函數失敗:', error);
+                showError('系統錯誤，無法開啟使用者手冊');
+            }
+        }
+
+        /**
+         * 開啟常見問題解答
+         */
+        function openFAQ() {
+            try {
+                google.script.run
+                    .withSuccessHandler(() => {
+                        console.log('常見問題解答已開啟');
+                    })
+                    .withFailureHandler((error) => {
+                        console.error('開啟常見問題解答失敗:', error);
+                        showError('開啟常見問題解答失敗：' + error.message);
+                    })
+                    .openFAQ();
+            } catch (error) {
+                console.error('呼叫開啟常見問題解答函數失敗:', error);
+                showError('系統錯誤，無法開啟常見問題解答');
+            }
+        }
+
+        /**
+         * 顯示使用說明（保留舊版本作為備用）
+         */
+        function showHelp() {
+            // 直接開啟說明中心
+            openHelpCenter();
+        }
+
+        /**
+         * 登出系統
+         */
+        function logout() {
+            if (confirm('確定要登出系統嗎？')) {
+                // 這裡應該呼叫後端的登出 API
+                alert('已登出系統');
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>
